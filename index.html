@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#190f19">
+<title>Pour Émeline — Du Togo au Sénégal</title>
+<style>
+:root{--ink:#fff7f2;--muted:#ddcbd0;--rose:#efacbd;--gold:#e8d0a0}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 15% 12%,#6e354b66,transparent 38%),radial-gradient(ellipse at 90% 78%,#66405b55,transparent 38%),linear-gradient(145deg,#160e18,#291827 55%,#120d16);color:var(--ink);font-family:Georgia,"Times New Roman",serif;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;background-image:radial-gradient(1px 1px at 12% 20%,#fff 98%,transparent),radial-gradient(1px 1px at 76% 24%,#fff 98%,transparent),radial-gradient(1px 1px at 42% 75%,#f5cbd7 98%,transparent),radial-gradient(1px 1px at 91% 60%,#fff 98%,transparent);background-size:270px 270px;z-index:0}
+.wrap{width:min(760px,91vw);margin:auto;position:relative;z-index:1}
+header{min-height:100svh;display:grid;place-items:center;text-align:center;padding:55px 0}
+.eyebrow,.tag{font:11px Arial,sans-serif;letter-spacing:.23em;text-transform:uppercase;color:var(--gold)}
+h1{font-size:clamp(3.5rem,14vw,7.6rem);font-weight:400;line-height:.94;margin:22px 0;color:#fff1ec}
+h2{font-size:clamp(1.7rem,6vw,2.5rem);font-weight:400;margin:12px 0 18px}
+h3{font-size:1.25rem;font-weight:400;color:#fff0eb;margin:0 0 8px}
+p{font-size:1.08rem;line-height:1.9;color:var(--muted);margin:0 0 14px}
+.lead{max-width:590px;margin:auto;font-size:clamp(1.05rem,3.3vw,1.3rem);font-style:italic}
+button{border:1px solid #efacbd99;background:#efacbd15;color:var(--ink);padding:13px 21px;border-radius:999px;font:15px Georgia,serif;cursor:pointer;transition:.25s;margin:9px 4px}
+button:hover{background:#efacbd30;transform:translateY(-2px)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.heart{font-size:2rem;color:var(--rose);margin:22px 0;animation:pulse 2.4s infinite}
+@keyframes pulse{50%{transform:scale(1.16)}}
+.card{background:#fff6f30d;border:1px solid #ffffff20;border-radius:23px;padding:clamp(24px,6vw,44px);margin:0 auto 22px;backdrop-filter:blur(10px);box-shadow:0 20px 60px #0002}
+.center{text-align:center}.hidden{display:none!important}.fade{animation:fade .8s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.rule{width:55px;height:1px;background:var(--gold);margin:25px auto}
+.quote{font-size:clamp(1.25rem,4vw,1.7rem);font-style:italic;color:#fff0eb;line-height:1.65}
+.envelope{width:min(290px,75vw);height:185px;margin:30px auto 16px;position:relative;cursor:pointer;filter:drop-shadow(0 18px 25px #0005);transition:transform .3s}
+.envelope:hover{transform:translateY(-5px)}.env-body{position:absolute;inset:25px 0 0;background:linear-gradient(145deg,#bd788d,#8d4d69);border-radius:7px}
+.env-flap{position:absolute;top:25px;left:0;width:0;height:0;border-left:145px solid transparent;border-right:145px solid transparent;border-top:100px solid #d69aac;transform-origin:top;transition:transform .8s;z-index:3}
+.env-letter{position:absolute;left:8%;right:8%;top:42px;height:115px;background:#fff4e9;color:#6a4051;padding:20px 8px;font-style:italic;text-align:center;z-index:2;transition:transform .8s}
+.envelope.open .env-flap{transform:rotateX(180deg);z-index:1}.envelope.open .env-letter{transform:translateY(-70px)}
+.seal{position:absolute;z-index:4;left:calc(50% - 18px);top:90px;width:36px;height:36px;border-radius:50%;background:#71384e;color:#f8dce1;display:grid;place-items:center}
+.small{font:12px Arial,sans-serif;letter-spacing:.07em;color:#bdaab2}
+.timeline{border-left:1px solid #e8d0a077;margin:27px 0 0 8px;padding-left:24px}
+.event{position:relative;margin:0 0 26px}.event:before{content:"";position:absolute;left:-30px;top:6px;width:11px;height:11px;border-radius:50%;background:var(--rose);box-shadow:0 0 15px #efacbd88}
+.event p{margin:0}
+.choice{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:20px}.choice button{margin:0}
+#response{min-height:30px;color:var(--rose);font-style:italic;margin-top:20px}
+.audio-note{font:12px Arial,sans-serif;color:#bdaab2}
+.petal{position:fixed;top:-30px;z-index:4;pointer-events:none;color:#e9a4b5;animation:fall linear forwards;opacity:.8}
+@keyframes fall{to{transform:translate3d(var(--drift),110vh,0) rotate(620deg);opacity:0}}
+footer{text-align:center;padding:24px 0 55px;color:#bdaab2;font:11px Arial,sans-serif;letter-spacing:.16em}
+
+.route-visual{display:flex;align-items:center;justify-content:center;gap:10px;margin:30px auto 28px;max-width:520px;padding:20px 10px;border:1px solid #ffffff20;border-radius:18px;background:linear-gradient(110deg,#efacbd12,#e8d0a00d)}
+.route-country{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:92px}
+.route-country strong{font:12px Arial,sans-serif;letter-spacing:.16em;color:#fff0eb}
+.route-country small{font:12px Arial,sans-serif;color:#bdaab2}
+.route-dot{width:13px;height:13px;border-radius:50%;background:var(--rose);box-shadow:0 0 0 7px #efacbd20,0 0 20px #efacbd88}
+.route-line{height:1px;flex:1;max-width:150px;border-top:1px dashed #e8d0a0;position:relative;text-align:center}
+.route-line span{position:relative;top:-17px;color:var(--gold);font-size:22px;background:#291827;padding:0 8px}
+@media(max-width:380px){.route-visual{gap:4px}.route-country{min-width:78px}.route-country strong{font-size:10px}}
+
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="wrap">
+<div>
+<div class="eyebrow">Une histoire née d'un petit geste</div>
+<h1>Émeline</h1>
+<p class="lead">Qui aurait cru qu'une demande d'aide pour installer un logiciel deviendrait le premier souvenir d'une histoire que j'aurais tant envie de continuer ?</p>
+<div class="heart">♡</div>
+<p class="small">UNE LETTRE PERSONNELLE · À LIRE À TON RYTHME</p>
+<div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Ouvrir l'enveloppe" onclick="openLetter()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLetter()}">
+<div class="env-body"></div><div class="env-letter">Pour Émeline<br><span style="font-size:12px">De la part de quelqu'un qui pense à toi…</span></div><div class="env-flap"></div><div class="seal">♡</div>
+</div>
+<button onclick="openLetter()">Ouvrir mon petit mot</button>
+<div><button id="soundBtn" onclick="toggleSound()">♫ Activer une douce ambiance</button></div>
+<div class="audio-note">La mélodie est facultative et démarre seulement si tu l'actives.</div>
+</div>
+</header>
+
+<main class="wrap hidden" id="story">
+<section class="card fade">
+<div class="tag">Chapitre I · Le premier chapitre</div>
+<h2>Tout a commencé avec LaTeX</h2>
+<p>Avant l'université, nos chemins ne s'étaient jamais croisés. Puis, pendant cette première ou deuxième semaine, tu es venue vers moi avec une demande toute simple : t'aider à installer LaTeX et à apprendre à l'utiliser.</p>
+<p>À ce moment-là, je pensais simplement t'aider à découvrir un logiciel. Je ne savais pas que cette petite demande allait devenir le début de quelque chose de bien plus précieux à mes yeux.</p>
+<div class="rule"></div>
+<p class="quote">« Il aura suffi d'un logiciel à installer pour que nos chemins commencent à s'écrire sur la même page. »</p>
+</section>
+
+<section class="card fade">
+<div class="tag">Chapitre II · Les instants qui rapprochent</div>
+<h2>Peu à peu, nos chemins se sont rapprochés</h2>
+<p>Après cette première rencontre, nous avons commencé à passer de plus en plus de temps ensemble. Il y avait nos moments à l'université, nos conversations et ces fois où nous rentrions ensemble.</p>
+<p>Ce sont peut-être des choses simples, mais ce sont justement ces petits instants qui ont commencé à compter pour moi. Sans bruit, sans grande annonce, tu prenais déjà une place particulière dans mes journées.</p>
+<p>Et pour être honnête, à cette période, mes sentiments pour toi étaient déjà là.</p>
+</section>
+
+<section class="card fade">
+<div class="tag">Chapitre III · Le départ inattendu</div>
+<h2>Puis, la vie a changé le décor</h2>
+<p>Après une ou deux semaines de cette belle proximité, tu as obtenu une bourse et tu as dû partir dans un autre pays, au Sénégal, tandis que moi, je suis resté au Togo.</p>
+<p>Je ne vais pas te cacher que ton départ m'a fait un choc. Tout est arrivé assez soudainement. Il a fallu m'y faire, accepter que nos habitudes changent et que les moments partagés ne soient plus aussi faciles.</p>
+<p>Mais je me suis aussi dit une chose : <em>rien n'est encore perdu.</em> La distance change les circonstances, pas forcément ce qui peut exister entre deux personnes.</p>
+<div class="rule"></div>
+<p class="quote">« Je n'ai pas voulu considérer ton départ comme une fin, mais comme une nouvelle page dont je ne connaissais pas encore la suite. »</p>
+</section>
+
+<section class="card fade">
+<div class="tag">Chapitre IV · Les kilomètres n'ont pas tout effacé</div>
+<h2>Alors, il y a eu nos messages</h2>
+<p>Depuis ton départ pour le Sénégal, nous continuons à nous écrire sur WhatsApp. Parfois simplement pour prendre des nouvelles, parfois avec de la tendresse, parfois en plaisantant ou en parlant de tout et de rien.</p>
+<p>Nos échanges ont plusieurs couleurs, et c'est aussi ce que j'apprécie. Même à distance, nous gardons ce fil entre nous. Ce n'est pas pareil que de se retrouver à l'université, mais c'est une manière de continuer à être présents l'un pour l'autre. Entre le Togo et le Sénégal, les kilomètres sont là, mais ils n'ont pas effacé le lien que nous avons commencé à créer.</p>
+</section>
+
+
+<section class="card center fade">
+<div class="tag">Une distance, deux pays</div>
+<h2>Du Togo au Sénégal</h2>
+<p>Toi, au Sénégal. Moi, au Togo. Deux pays, des kilomètres entre nous… et pourtant, une histoire qui continue de s'écrire, message après message.</p>
+<div class="route-visual" role="img" aria-label="Illustration symbolique du lien entre le Togo et le Sénégal">
+  <div class="route-country"><span class="route-dot"></span><strong>SÉNÉGAL</strong><small>Toi, là-bas</small></div>
+  <div class="route-line"><span>♡</span></div>
+  <div class="route-country"><span class="route-dot"></span><strong>TOGO</strong><small>Moi, ici</small></div>
+</div>
+<p class="quote">« Nous n'avons peut-être aucune photo réunissant nos deux sourires, mais j'ai dans ma mémoire des instants que même le temps ne pourra pas effacer. »</p>
+<p>Et peut-être qu'un jour, nous aurons enfin cette photo ensemble. En attendant, je préfère garder précieusement les souvenirs que nous avons déjà créés.</p>
+</section>
+
+<section class="card center fade">
+<div class="tag">Chapitre V · Ce que je n'avais pas encore dit ainsi</div>
+<h2>Émeline, voici ce que je ressens</h2>
+<p>Si j'ai créé cette petite page, ce n'est pas pour faire de notre histoire quelque chose qu'elle n'est pas, ni pour te demander une réponse immédiate. C'est simplement parce que j'avais envie de te dire les choses avec le cœur.</p>
+<p>Je t'aimais déjà lorsque tu étais près de moi, à l'université. Et malgré les kilomètres, mes sentiments n'ont pas disparu. Au contraire, nos échanges me donnent envie de continuer à te découvrir, à comprendre davantage la personne que tu es et à voir ce que nous pourrions construire.</p>
+<p>Je ne sais pas exactement ce que l'avenir nous réserve. Je ne veux pas te faire de promesses irréalistes. Mais je sais que tu comptes pour moi et que j'aimerais que notre histoire puisse avoir une chance d'aller plus loin, si ton cœur en a aussi envie.</p>
+<p class="quote">« Notre histoire a commencé autour d'un exercice de LaTeX. J'aimerais découvrir avec toi tout ce qu'il nous reste à écrire, bien au-delà des formules et des pages. »</p>
+<div class="heart">♡</div>
+<h2>Et toi, qu'aimerais-tu écrire avec moi ?</h2>
+<p class="small">Prends tout le temps qu'il te faut. Je préfère une réponse sincère à une réponse pressée.</p>
+<div class="choice">
+<button onclick="respond('Ton message me touche. Parlons-en ❤️')">J'aimerais qu'on en parle ❤️</button>
+<button onclick="respond('J’aimerais continuer à te découvrir, doucement.')">Continuons à nous découvrir</button>
+<button onclick="respond('Merci pour ta sincérité. Prenons le temps.')">Prenons le temps 🌷</button>
+</div>
+<div id="response" aria-live="polite"></div>
+<p class="small">Ces boutons affichent une réponse à l'écran ; ils n'envoient aucun message automatiquement.</p>
+</section>
+</main>
+<footer>ÉCRIT AVEC SINCÉRITÉ · POUR ÉMELINE ♡</footer>
+<script>
+let audioCtx=null,playing=false,timer=null,step=0;
+function openLetter(){
+ document.getElementById('envelope').classList.add('open');
+ document.getElementById('story').classList.remove('hidden');
+ setTimeout(()=>document.getElementById('story').scrollIntoView({behavior:'smooth'}),450);
+ petals();
+}
+function petals(){
+ for(let i=0;i<24;i++){
+  const p=document.createElement('span');p.className='petal';p.textContent=Math.random()>.5?'✦':'♡';
+  p.style.left=Math.random()*100+'vw';p.style.fontSize=(10+Math.random()*13)+'px';
+  p.style.animationDuration=(6+Math.random()*6)+'s';p.style.setProperty('--drift',(Math.random()*160-80)+'px');
+  document.body.appendChild(p);setTimeout(()=>p.remove(),12500);
+ }
+}
+function toggleSound(){
+ const btn=document.getElementById('soundBtn');
+ if(playing){
+  playing=false;clearInterval(timer);timer=null;
+  if(audioCtx){audioCtx.close();audioCtx=null}
+  btn.textContent='♫ Réactiver la douce mélodie';
+  return;
+ }
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC){btn.textContent='Son non disponible sur ce navigateur';return}
+ audioCtx=new AC();
+ if(audioCtx.state==='suspended')audioCtx.resume();
+ playing=true;step=0;btn.textContent='♫ Désactiver la mélodie';
+
+ // Mélodie romantique plus variée, accompagnée d'accords doux.
+ const melody=[
+  261.63,329.63,392.00,329.63,
+  293.66,349.23,392.00,349.23,
+  261.63,329.63,349.23,392.00,
+  349.23,329.63,293.66,261.63,
+  220.00,261.63,329.63,293.66,
+  261.63,293.66,329.63,261.63
+ ];
+ const chords=[
+  [261.63,329.63,392.00],
+  [220.00,261.63,329.63],
+  [174.61,220.00,261.63],
+  [196.00,246.94,293.66]
+ ];
+ function tone(freq,when,duration,volume,type='sine'){
+  const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+  osc.type=type;osc.frequency.setValueAtTime(freq,when);
+  gain.gain.setValueAtTime(0.0001,when);
+  gain.gain.linearRampToValueAtTime(volume,when+0.035);
+  gain.gain.exponentialRampToValueAtTime(0.0001,when+duration);
+  osc.connect(gain);gain.connect(audioCtx.destination);
+  osc.start(when);osc.stop(when+duration+0.03);
+ }
+ function playStep(){
+  if(!playing||!audioCtx)return;
+  const now=audioCtx.currentTime,n=step%melody.length;
+  tone(melody[n],now,0.92,0.052,'sine');
+  if(step%8===0){
+   const chord=chords[Math.floor(step/8)%chords.length];
+   tone(chord[0]/2,now,3.25,0.025,'sine');
+   tone(chord[1],now,2.7,0.012,'sine');
+   tone(chord[2],now,2.7,0.010,'sine');
+  }
+  step++;
+ }
+ playStep();
+ timer=setInterval(playStep,1050);
+}
+function respond(msg){document.getElementById('response').textContent=msg}
+</script>
+</body></html>
