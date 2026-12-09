@@ -891,7 +891,8 @@
 
             canvas.width = width * dpr;
             canvas.height = height * dpr;
-            canvas.style.height = `${hconst c = chartCanvas.getContext('2d');
+            canvas.style.height = `${height}px`
+            const c = chartCanvas.getContext('2d');
             c.setTransform(dpr, 0, 0, dpr, 0, 0);
             c.clearRect(0, 0, w, h);
 
