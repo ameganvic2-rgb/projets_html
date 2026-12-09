@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TP : Circulation du champ électrostatique</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- KaTeX pour le rendu mathématique -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}] });"></script>
+    <!-- Police Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Style spécifique pour l'écran LCD du multimètre */
+        .lcd-screen {
+            background: linear-gradient(145deg, #9eb398 0%, #8aa384 100%);
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
+            color: #142412;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.25);
+        }
+        /* Transition fluide des onglets */
+        .tab-panel {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        canvas {
+            touch-action: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- En-tête de l'application -->
+    <header class="bg-slate-900 text-white shadow-lg border-b border-slate-800 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-md shrink-0">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-blue-400">Travaux Pratiques • Électrostatique</span>
+                        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Circulation du champ électrostatique $\vec{E}$</h1>
+                    </div>
+                </div>
+
+                <!-- Barre de navigation à 3 onglets -->
+                <nav class="flex bg-slate-800/90 p-1 rounded-xl border border-slate-700 self-start md:self-auto w-full md:w-auto overflow-x-auto" aria-label="Navigation du TP">
+                    <button onclick="switchTab('protocole')" id="btn-tab-protocole" class="tab-btn flex-1 md:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-blue-600 text-white shadow">
+                        1. Protocole & Schémas
+                    </button>
+                    <button onclick="switchTab('simulation')" id="btn-tab-simulation" class="tab-btn flex-1 md:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-300 hover:text-white">
+                        2. Simulation (Cuve)
+                    </button>
+                    <button onclick="switchTab('resultats')" id="btn-tab-resultats" class="tab-btn flex-1 md:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-300 hover:text-white">
+                        3. Résultats & Calculs
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenu Principal -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ===================================================================== -->
+        <!-- PARTIE 1 : PROTOCOLE EXPÉRIMENTAL & SCHÉMAS                           -->
+        <!-- ===================================================================== -->
+        <section id="panel-protocole" class="tab-panel space-y-6">
+            <!-- Bandeau d'introduction -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-5 mb-6">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 mb-2">Fiche de Travaux Pratiques</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">TP : Circulation du champ électrostatique</h2>
+                        <p class="text-slate-600 mt-1">Étude expérimentale sur cuve rhéographique d'un champ électrostatique uniforme $\vec{E}$ et vérification de son caractère conservatif.</p>
+                    </div>
+                    <button onclick="switchTab('simulation')" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm transition shrink-0">
+                        <span>Passer à la simulation</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                    </button>
+                </div>
+
+                <!-- I - OBJECTIF -->
+                <div class="mb-8">
+                    <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2 mb-4">
+                        <span class="w-7 h-7 rounded-lg bg-blue-600 text-white text-sm flex items-center justify-center font-bold">I</span>
+                        <span>Objectif</span>
+                    </h3>
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                        <div class="lg:col-span-7 space-y-3 text-slate-700">
+                            <ul class="space-y-2.5">
+                                <li class="flex items-start gap-2.5">
+                                    <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold mt-0.5 shrink-0">✓</span>
+                                    <span>Mesurer le potentiel électrique $V$ en différents points entre <strong>2 électrodes planes</strong>.</span>
+                                </li>
+                                <li class="flex items-start gap-2.5">
+                                    <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold mt-0.5 shrink-0">✓</span>
+                                    <span>Calculer la circulation du champ $\vec{E}$ entre <strong>2 points</strong> $A$ et $B$ le long de deux trajectoires différentes.</span>
+                                </li>
+                                <li class="flex items-start gap-2.5">
+                                    <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold mt-0.5 shrink-0">✓</span>
+                                    <span>Vérifier expérimentalement que le champ $\vec{E}$ est <strong>conservatif</strong> (la circulation ne dépend pas du chemin suivi).</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="lg:col-span-5 bg-slate-50 rounded-xl p-5 border border-slate-200 space-y-3">
+                            <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 text-center">Relations fondamentales</div>
+                            <div class="bg-white rounded-lg p-3 border border-slate-200 text-center overflow-x-auto">
+                                $$C_{AB} = \int_{A}^{B} \vec{E} \cdot d\vec{l} = V_A - V_B$$
+                            </div>
+                            <div class="bg-white rounded-lg p-3 border border-slate-200 text-center overflow-x-auto">
+                                $$\oint \vec{E} \cdot d\vec{l} = 0$$
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- II - MATÉRIELS -->
+                <div class="mb-8 pt-6 border-t border-slate-100">
+                    <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2 mb-4">
+                        <span class="w-7 h-7 rounded-lg bg-blue-600 text-white text-sm flex items-center justify-center font-bold">II</span>
+                        <span>Matériels & Montage Expérimental</span>
+                    </h3>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Liste détaillée du matériel -->
+                        <div class="lg:col-span-6 space-y-4">
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                                <h4 class="font-semibold text-slate-900 mb-1">1. Une cuve rectangulaire avec de l'eau légèrement conductrice</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    Une bassine en plastique transparente contenant de l'eau additionnée de <strong>sulfate de cuivre ($\text{CuSO}_4$)</strong>. L'eau pure ne conduit pas le courant. Avec le sulfate de cuivre, elle devient légèrement conductrice, juste assez pour permettre de mesurer le potentiel en tout point de la cuve avec une sonde. Elle matérialise le milieu où règne le champ.
+                                </p>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                                <h4 class="font-semibold text-slate-900 mb-1">2. Deux électrodes planes et parallèles</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    Ce sont des plaques de cuivre ou d'aluminium placées face à face séparées d'une distance $d$. Elles créent entre elles un champ $\vec{E}$ uniforme comme dans un condensateur plan.
+                                </p>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                                <h4 class="font-semibold text-slate-900 mb-1">3. Une alimentation continue stabilisée ($U_0 = 6\,\text{V}$)</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    Elle impose $0\,\text{V}$ à la plaque négative et $+6\,\text{V}$ à la plaque positive. C'est elle qui crée la différence de potentiel donc le champ $\vec{E}$.
+                                </p>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                                <h4 class="font-semibold text-slate-900 mb-1">4. Un multimètre, une sonde et du papier millimétré</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    Le multimètre est utilisé en position <strong>voltmètre</strong>. La sonde est la pointe de touche qu'on déplace dans l'eau : à chaque position $(x,y)$, le voltmètre indique le potentiel $V$. Le <strong>papier millimétré</strong> est placé sous la cuve rectangulaire (à gauche, plaque marquée $+6\,\text{V}$ ; à droite, plaque marquée $0\,\text{V}$ ; au centre, la sonde reliée au multimètre).
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Schéma SVG 1 : Montage expérimental complet -->
+                        <div class="lg:col-span-6 flex flex-col justify-between bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Schéma 1 — Dispositif expérimental</span>
+                                <span class="text-xs px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-medium">Vue de dessus</span>
+                            </div>
+                            <div class="w-full overflow-hidden rounded-lg border border-slate-100 bg-slate-50 flex items-center justify-center p-2">
+                                <svg viewBox="0 0 560 390" class="w-full h-auto max-h-[370px]" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <pattern id="smallGrid1" width="10" height="10" patternUnits="userSpaceOnUse">
+                                            <path d="M 10 0 L 0 0 0 10" fill="none" stroke="#cbd5e1" stroke-width="0.5"/>
+                                        </pattern>
+                                        <pattern id="grid1" width="50" height="50" patternUnits="userSpaceOnUse">
+                                            <rect width="50" height="50" fill="url(#smallGrid1)"/>
+                                            <path d="M 50 0 L 0 0 0 50" fill="none" stroke="#94a3b8" stroke-width="0.9"/>
+                                        </pattern>
+                                        <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+                                        </marker>
+                                    </defs>
+
+                                    <!-- Alimentation Stabilisée (Haut Gauche) -->
+                                    <rect x="30" y="15" width="175" height="68" rx="8" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+                                    <text x="117" y="34" fill="#94a3b8" font-size="10" font-weight="bold" text-anchor="middle">ALIMENTATION CONTINUE</text>
+                                    <rect x="44" y="42" width="66" height="28" rx="4" fill="#0f172a"/>
+                                    <text x="77" y="61" fill="#38bdf8" font-family="monospace" font-size="14" font-weight="bold" text-anchor="middle">6.00 V</text>
+                                    <!-- Bornes + et - -->
+                                    <circle cx="136" cy="56" r="8" fill="#ef4444" stroke="#fff" stroke-width="1.5"/>
+                                    <text x="136" y="60" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">+</text>
+                                    <circle cx="172" cy="56" r="8" fill="#111827" stroke="#fff" stroke-width="1.5"/>
+                                    <text x="172" y="60" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">-</text>
+
+                                    <!-- Multimètre Voltmètre (Haut Droite) -->
+                                    <rect x="345" y="15" width="185" height="68" rx="8" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+                                    <text x="437" y="33" fill="#451a03" font-size="10" font-weight="bold" text-anchor="middle">MULTIMÈTRE (VOLTMÈTRE)</text>
+                                    <rect x="360" y="40" width="90" height="32" rx="4" fill="#9eb398" stroke="#475569" stroke-width="1.5"/>
+                                    <text x="405" y="61" fill="#142412" font-family="monospace" font-size="14" font-weight="bold" text-anchor="middle">3.00 V</text>
+                                    <circle cx="474" cy="56" r="7" fill="#ef4444" stroke="#fff" stroke-width="1.5"/>
+                                    <text x="474" y="75" fill="#451a03" font-size="9" font-weight="bold" text-anchor="middle">V</text>
+                                    <circle cx="505" cy="56" r="7" fill="#1e293b" stroke="#fff" stroke-width="1.5"/>
+                                    <text x="505" y="75" fill="#451a03" font-size="9" font-weight="bold" text-anchor="middle">COM</text>
+
+                                    <!-- Cuve rectangulaire avec papier millimétré et eau conductrice -->
+                                    <rect x="65" y="125" width="430" height="225" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+                                    <rect x="75" y="135" width="410" height="205" fill="url(#grid1)"/>
+
+                                    <!-- Plaque Positive (+6V) à gauche -->
+                                    <rect x="85" y="145" width="14" height="185" rx="2" fill="#d97706" stroke="#92400e" stroke-width="1.5"/>
+                                    <text x="92" y="116" fill="#dc2626" font-size="12" font-weight="bold" text-anchor="middle">+6 V</text>
+
+                                    <!-- Plaque Négative (0V) à droite -->
+                                    <rect x="461" y="145" width="14" height="185" rx="2" fill="#64748b" stroke="#334155" stroke-width="1.5"/>
+                                    <text x="468" y="116" fill="#334155" font-size="12" font-weight="bold" text-anchor="middle">0 V (Masse)</text>
+
+                                    <!-- Lignes de champ E -->
+                                    <line x1="125" y1="175" x2="435" y2="175" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowBlue)"/>
+                                    <line x1="125" y1="237" x2="435" y2="237" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowBlue)"/>
+                                    <line x1="125" y1="300" x2="435" y2="300" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowBlue)"/>
+                                    <text x="210" y="168" fill="#1d4ed8" font-size="12" font-weight="bold">Champ uniforme E</text>
+
+                                    <!-- Fils de connexion -->
+                                    <!-- Fil rouge +6V -->
+                                    <path d="M 136 64 C 136 95, 92 95, 92 145" fill="none" stroke="#ef4444" stroke-width="2.5"/>
+                                    <!-- Fil noir 0V alimentation vers plaque 0V -->
+                                    <path d="M 172 64 C 172 102, 468 95, 468 145" fill="none" stroke="#1e293b" stroke-width="2.5"/>
+                                    <!-- Fil noir COM voltmètre vers plaque 0V -->
+                                    <path d="M 505 63 C 525 95, 485 120, 468 145" fill="none" stroke="#1e293b" stroke-width="2" stroke-dasharray="4,2"/>
+                                    <!-- Fil rouge sonde vers V voltmètre -->
+                                    <path d="M 474 63 C 474 115, 310 120, 280 237" fill="none" stroke="#dc2626" stroke-width="2.5"/>
+
+                                    <!-- Sonde au centre -->
+                                    <circle cx="280" cy="237" r="7" fill="#ef4444" stroke="#ffffff" stroke-width="2"/>
+                                    <rect x="284" y="218" width="66" height="20" rx="4" fill="#ffffff" fill-opacity="0.9" stroke="#cbd5e1"/>
+                                    <text x="317" y="232" fill="#0f172a" font-size="11" font-weight="bold" text-anchor="middle">Sonde (x,y)</text>
+
+                                    <!-- Légende basse -->
+                                    <text x="280" y="372" fill="#475569" font-size="11" font-weight="600" text-anchor="middle">Cuve transparente + eau sulfatée posée sur papier millimétré (distance d)</text>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- III - PROTOCOLE EXPÉRIMENTAL -->
+                <div class="pt-6 border-t border-slate-100">
+                    <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2 mb-4">
+                        <span class="w-7 h-7 rounded-lg bg-blue-600 text-white text-sm flex items-center justify-center font-bold">III</span>
+                        <span>Protocole Expérimental</span>
+                    </h3>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                        <div class="lg:col-span-6 space-y-4">
+                            <!-- Étape 1 -->
+                            <div class="p-4 rounded-xl border-l-4 border-blue-600 bg-blue-50/50">
+                                <h4 class="font-bold text-slate-900">1) Mise en place du champ</h4>
+                                <p class="text-sm text-slate-700 mt-1 leading-relaxed">
+                                    Plonger les 2 plaques aux extrémités de la cuve. Brancher la plaque négative sur $0\,\text{V}$ et la plaque positive sur $+6\,\text{V}$. Le champ $\vec{E}$ est maintenant établi entre les plaques. Il est dirigé de la plaque positive vers la plaque négative ($E > 0$).
+                                </p>
+                            </div>
+
+                            <!-- Étape 2 -->
+                            <div class="p-4 rounded-xl border-l-4 border-indigo-600 bg-indigo-50/50">
+                                <h4 class="font-bold text-slate-900">2) Repérage</h4>
+                                <p class="text-sm text-slate-700 mt-1 leading-relaxed">
+                                    L'axe <strong>$Ox$</strong> est perpendiculaire aux plaques : c'est la direction de $\vec{E}$. Le long de $Ox$, le potentiel $V$ varie fortement (décroît linéairement de $+6\,\text{V}$ à $0\,\text{V}$).<br>
+                                    L'axe <strong>$Oy$</strong> est parallèle aux plaques ($\vec{E} \perp Oy$). Le long de $Oy$, le potentiel ne varie presque pas (lignes équipotentielles).
+                                </p>
+                            </div>
+
+                            <!-- Étape 3 -->
+                            <div class="p-4 rounded-xl border-l-4 border-emerald-600 bg-emerald-50/50">
+                                <h4 class="font-bold text-slate-900">3) Mesure le long de deux chemins</h4>
+                                <p class="text-sm text-slate-700 mt-1 leading-relaxed">
+                                    Choisir un point de départ $A$ et un point d'arrivée $B$ entre les 2 plaques. Aller de $A$ à $B$ par <strong>2 chemins</strong> :
+                                </p>
+                                <ul class="mt-2 space-y-1.5 text-sm">
+                                    <li class="flex items-center gap-2">
+                                        <span class="w-3 h-3 rounded-full bg-red-600 shrink-0"></span>
+                                        <span><strong class="text-red-700">Chemin 1 (Rouge) :</strong> direct, tout droit selon $Ox$.</span>
+                                    </li>
+                                    <li class="flex items-center gap-2">
+                                        <span class="w-3 h-3 rounded-full bg-blue-600 shrink-0"></span>
+                                        <span><strong class="text-blue-700">Chemin 2 (Bleu) :</strong> détour en L / créneau : d'abord selon $Oy$, puis selon $Ox$, puis selon $Oy$.</span>
+                                    </li>
+                                </ul>
+                                <p class="text-sm text-slate-700 mt-2">
+                                    Sur chaque chemin, mesurer le potentiel tous les <strong>$1\,\text{cm}$ ou $2\,\text{cm}$</strong> et noter la position exacte $(x, y)$.
+                                </p>
+                                <div class="mt-3 p-3 rounded-lg bg-white border border-emerald-200 text-xs sm:text-sm text-slate-800">
+                                    <strong>NB :</strong> Le but est de calculer $C_{AB} = \int_{A}^{B} \vec{E} \cdot d\vec{l}$ par les 2 chemins et de montrer que l'on obtient le même résultat égal à $V_A - V_B$.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Schéma SVG 2 : Les 2 chemins entre A et B -->
+                        <div class="lg:col-span-6 bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Schéma 2 — Trajectoires de mesure (Chemin 1 & Chemin 2)</span>
+                                <span class="text-xs px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-medium">Repère $(O, x, y)$</span>
+                            </div>
+                            <div class="w-full overflow-hidden rounded-lg border border-slate-100 bg-slate-50 flex items-center justify-center p-2">
+                                <svg viewBox="0 0 560 390" class="w-full h-auto max-h-[370px]" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <pattern id="grid2" width="25" height="25" patternUnits="userSpaceOnUse">
+                                            <path d="M 25 0 L 0 0 0 25" fill="none" stroke="#cbd5e1" stroke-width="0.7"/>
+                                        </pattern>
+                                        <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+                                        </marker>
+                                        <marker id="arrowBluePath" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+                                        </marker>
+                                        <marker id="arrowAxis" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f172a"/>
+                                        </marker>
+                                    </defs>
+
+                                    <!-- Cuve -->
+                                    <rect x="65" y="45" width="430" height="270" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="2.5"/>
+                                    <rect x="75" y="55" width="410" height="250" fill="url(#grid2)"/>
+
+                                    <!-- Plaque Positive (+6V) -->
+                                    <rect x="85" y="65" width="14" height="230" fill="#d97706" stroke="#92400e" stroke-width="1.5"/>
+                                    <text x="92" y="34" fill="#dc2626" font-size="13" font-weight="bold" text-anchor="middle">Plaque + (+6V)</text>
+
+                                    <!-- Plaque Négative (0V) -->
+                                    <rect x="461" y="65" width="14" height="230" fill="#64748b" stroke="#334155" stroke-width="1.5"/>
+                                    <text x="468" y="34" fill="#334155" font-size="13" font-weight="bold" text-anchor="middle">Plaque - (0V)</text>
+
+                                    <!-- Axes Ox et Oy -->
+                                    <line x1="99" y1="295" x2="445" y2="295" stroke="#0f172a" stroke-width="2" marker-end="url(#arrowAxis)"/>
+                                    <text x="435" y="285" fill="#0f172a" font-size="13" font-weight="bold">x</text>
+                                    <line x1="99" y1="295" x2="99" y2="75" stroke="#0f172a" stroke-width="2" marker-end="url(#arrowAxis)"/>
+                                    <text x="110" y="85" fill="#0f172a" font-size="13" font-weight="bold">y</text>
+                                    <text x="88" y="308" fill="#0f172a" font-size="12" font-weight="bold">O</text>
+
+                                    <!-- Vecteur E rappel -->
+                                    <line x1="230" y1="78" x2="320" y2="78" stroke="#0284c7" stroke-width="2" marker-end="url(#arrowBluePath)"/>
+                                    <text x="275" y="71" fill="#0369a1" font-size="12" font-weight="bold" text-anchor="middle">Champ E</text>
+
+                                    <!-- CHEMIN 2 (BLEU) : en L / U inversé (monte selon Oy, traverse selon Ox, redescend selon Oy) -->
+                                    <polyline points="160,220 160,115 390,115 390,220" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linejoin="round"/>
+                                    <!-- Flèches intermédiaires sur Chemin 2 -->
+                                    <line x1="160" y1="185" x2="160" y2="155" stroke="#2563eb" stroke-width="3" marker-end="url(#arrowBluePath)"/>
+                                    <line x1="240" y1="115" x2="290" y2="115" stroke="#2563eb" stroke-width="3" marker-end="url(#arrowBluePath)"/>
+                                    <line x1="390" y1="155" x2="390" y2="185" stroke="#2563eb" stroke-width="3" marker-end="url(#arrowBluePath)"/>
+
+                                    <!-- Points de mesure bleus -->
+                                    <circle cx="160" cy="170" r="4" fill="#2563eb"/>
+                                    <circle cx="160" cy="115" r="4" fill="#2563eb"/>
+                                    <circle cx="217" cy="115" r="4" fill="#2563eb"/>
+                                    <circle cx="275" cy="115" r="4" fill="#2563eb"/>
+                                    <circle cx="332" cy="115" r="4" fill="#2563eb"/>
+                                    <circle cx="390" cy="115" r="4" fill="#2563eb"/>
+                                    <circle cx="390" cy="170" r="4" fill="#2563eb"/>
+
+                                    <rect x="200" y="92" width="150" height="19" rx="4" fill="#eff6ff" stroke="#93c5fd"/>
+                                    <text x="275" y="105" fill="#1d4ed8" font-size="11" font-weight="bold" text-anchor="middle">Chemin 2 (Oy → Ox → Oy)</text>
+
+                                    <!-- CHEMIN 1 (ROUGE) : direct tout droit selon Ox de A vers B -->
+                                    <line x1="160" y1="220" x2="380" y2="220" stroke="#dc2626" stroke-width="3.5" marker-end="url(#arrowRed)"/>
+                                    <!-- Points de mesure rouges -->
+                                    <circle cx="217" cy="220" r="4" fill="#dc2626"/>
+                                    <circle cx="275" cy="220" r="4" fill="#dc2626"/>
+                                    <circle cx="332" cy="220" r="4" fill="#dc2626"/>
+
+                                    <rect x="205" y="229" width="140" height="19" rx="4" fill="#fef2f2" stroke="#fca5a5"/>
+                                    <text x="275" y="242" fill="#b91c1c" font-size="11" font-weight="bold" text-anchor="middle">Chemin 1 (Direct selon Ox)</text>
+
+                                    <!-- Point A (Départ) et Point B (Arrivée) -->
+                                    <circle cx="160" cy="220" r="7" fill="#0f172a" stroke="#ffffff" stroke-width="2"/>
+                                    <text x="144" y="240" fill="#0f172a" font-size="14" font-weight="bold">A</text>
+
+                                    <circle cx="390" cy="220" r="7" fill="#0f172a" stroke="#ffffff" stroke-width="2"/>
+                                    <text x="400" y="240" fill="#0f172a" font-size="14" font-weight="bold">B</text>
+
+                                    <!-- Légende en bas -->
+                                    <g transform="translate(65, 332)">
+                                        <rect x="0" y="0" width="430" height="44" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+                                        <line x1="18" y1="15" x2="48" y2="15" stroke="#dc2626" stroke-width="3"/>
+                                        <text x="56" y="19" fill="#334155" font-size="11" font-weight="600">Chemin 1 : ligne droite A → B</text>
+                                        <line x1="18" y1="32" x2="48" y2="32" stroke="#2563eb" stroke-width="3"/>
+                                        <text x="56" y="36" fill="#334155" font-size="11" font-weight="600">Chemin 2 : trajet contourné en L/créneau A → B</text>
+                                    </g>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- PARTIE 2 : SIMULATION INTERACTIVE (CUVE RHÉOGRAPHIQUE)                -->
+        <!-- ===================================================================== -->
+        <section id="panel-simulation" class="tab-panel hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                <!-- Colonne Gauche / Principale : Cuve interactive sur papier millimétré -->
+                <div class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 flex flex-col">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-900">Cuve Rhéographique Interactive</h2>
+                            <p class="text-xs sm:text-sm text-slate-500">Déplacez la sonde sur le papier millimétré ou lancez l'acquisition automatique des 2 chemins.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 bg-slate-100 px-2.5 py-1.5 rounded-lg cursor-pointer">
+                                <input type="checkbox" id="toggle-equipotentials" checked onchange="drawTank()" class="rounded text-blue-600 focus:ring-blue-500">
+                                <span>Équipotentielles</span>
+                            </label>
+                            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 bg-slate-100 px-2.5 py-1.5 rounded-lg cursor-pointer">
+                                <input type="checkbox" id="toggle-efield" checked onchange="drawTank()" class="rounded text-blue-600 focus:ring-blue-500">
+                                <span>Vecteurs $\vec{E}$</span>
+                            </label>
+                            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 bg-slate-100 px-2.5 py-1.5 rounded-lg cursor-pointer" title="Ajoute de légères fluctuations réalistes de ±0.02V dues à l'eau sulfatée">
+                                <input type="checkbox" id="toggle-noise" onchange="updateProbeReadout()" class="rounded text-blue-600 focus:ring-blue-500">
+                                <span>Bruit expérimental</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Conteneur du Canvas responsive -->
+                    <div id="canvas-container" class="relative w-full rounded-xl overflow-hidden border-2 border-sky-600/40 bg-sky-50 shadow-inner">
+                        <canvas id="tankCanvas" class="w-full block cursor-crosshair"></canvas>
+                    </div>
+
+                    <!-- Légende et astuce d'interaction -->
+                    <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <div class="flex flex-wrap items-center gap-4">
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-red-600 inline-block"></span> Chemin 1 (Direct selon $Ox$)</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span> Chemin 2 (En L/créneau : $Oy \to Ox \to Oy$)</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-slate-900 inline-block"></span> Points A & B (déplaçables)</span>
+                        </div>
+                        <span class="text-slate-500 italic">Astuce : Cliquez ou glissez la sonde (ou les points A et B) directement dans la cuve.</span>
+                    </div>
+
+                    <!-- Boutons d'acquisition automatique et manuelle -->
+                    <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <button onclick="runGuidedPath(1)" id="btn-run-path1" class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm shadow-sm transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/></svg>
+                            <span>Mesurer Chemin 1 (Rouge)</span>
+                        </button>
+                        <button onclick="runGuidedPath(2)" id="btn-run-path2" class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/></svg>
+                            <span>Mesurer Chemin 2 (Bleu)</span>
+                        </button>
+                        <button onclick="switchTab('resultats')" class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition">
+                            <span>Voir les résultats</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Colonne Droite : Multimètre numérique & Paramètres du banc -->
+                <div class="lg:col-span-4 space-y-5">
+
+                    <!-- Boîtier Multimètre Numérique -->
+                    <div class="bg-amber-500 rounded-2xl p-5 shadow-md border-2 border-amber-600 text-slate-900">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-amber-950">Multimètre Numérique • DC V</span>
+                            <span class="px-2 py-0.5 rounded bg-amber-950 text-amber-300 text-[10px] font-bold">VOLTMÈTRE</span>
+                        </div>
+
+                        <!-- Écran LCD -->
+                        <div class="lcd-screen rounded-xl p-4 border-2 border-slate-700 mb-4">
+                            <div class="flex justify-between items-center text-xs font-mono-tech opacity-80 mb-1">
+                                <span>AUTO • DC</span>
+                                <span id="lcd-coords">x = 2.0 cm | y = 3.0 cm</span>
+                            </div>
+                            <div class="flex items-baseline justify-end gap-2">
+                                <span id="lcd-voltage" class="font-mono-tech text-4xl sm:text-5xl font-bold tracking-tight">5.00</span>
+                                <span class="font-mono-tech text-xl font-bold">V</span>
+                            </div>
+                        </div>
+
+                        <!-- Détails physiques instantanés -->
+                        <div class="grid grid-cols-2 gap-2.5 text-xs">
+                            <div class="bg-amber-400/70 rounded-lg p-2.5 border border-amber-600/40">
+                                <div class="text-amber-950/80 font-medium">Champ uniforme $E$</div>
+                                <div id="readout-efield" class="font-mono-tech font-bold text-sm text-slate-950 mt-0.5">0.500 V/cm (50 V/m)</div>
+                            </div>
+                            <div class="bg-amber-400/70 rounded-lg p-2.5 border border-amber-600/40">
+                                <div class="text-amber-950/80 font-medium">Distance plaque $+$</div>
+                                <div id="readout-dist" class="font-mono-tech font-bold text-sm text-slate-950 mt-0.5">x = 2.0 cm / 12 cm</div>
+                            </div>
+                        </div>
+
+                        <!-- Enregistrement manuel ponctuel -->
+                        <div class="mt-4 pt-3 border-t border-amber-600/40 flex flex-col gap-2">
+                            <div class="text-xs font-semibold text-amber-950">Relevé manuel point par point :</div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="recordManualPoint(1)" class="px-3 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold shadow-sm transition">
+                                    + Point Chemin 1
+                                </button>
+                                <button onclick="recordManualPoint(2)" class="px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition">
+                                    + Point Chemin 2
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Panneau de configuration expérimentale -->
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                            <h3 class="font-bold text-slate-900 text-sm">Paramètres de l'expérience</h3>
+                            <button onclick="resetExperiment()" class="text-xs text-blue-600 hover:text-blue-800 font-semibold">Réinitialiser</button>
+                        </div>
+
+                        <!-- Tension U0 -->
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                                <span>Tension alimentation $U_0$</span>
+                                <span id="val-u0" class="font-mono-tech text-blue-600">6.0 V</span>
+                            </div>
+                            <input type="range" id="input-u0" min="3" max="12" step="0.5" value="6" oninput="updateParameters()" class="w-full accent-blue-600 cursor-pointer">
+                        </div>
+
+                        <!-- Pas de mesure -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Pas de mesure sur les chemins</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="setStepSize(1)" id="step-1" class="py-1.5 px-3 rounded-lg text-xs font-semibold border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
+                                    Tous les 1 cm
+                                </button>
+                                <button onclick="setStepSize(2)" id="step-2" class="py-1.5 px-3 rounded-lg text-xs font-semibold border border-blue-600 bg-blue-50 text-blue-700 transition">
+                                    Tous les 2 cm
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Coordonnées A et B -->
+                        <div class="grid grid-cols-2 gap-3 pt-1">
+                            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                                <div class="text-xs font-bold text-slate-800 mb-1">Point A (Départ)</div>
+                                <div class="flex items-center gap-1.5 text-xs">
+                                    <label class="text-slate-500">x:</label>
+                                    <input type="number" id="input-ax" min="1" max="10" step="1" value="2" onchange="updateABFromInputs()" class="w-12 px-1.5 py-1 border border-slate-300 rounded text-center font-mono-tech">
+                                    <label class="text-slate-500">y:</label>
+                                    <input type="number" id="input-ay" min="1" max="7" step="1" value="3" onchange="updateABFromInputs()" class="w-12 px-1.5 py-1 border border-slate-300 rounded text-center font-mono-tech">
+                                </div>
+                            </div>
+                            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                                <div class="text-xs font-bold text-slate-800 mb-1">Point B (Arrivée)</div>
+                                <div class="flex items-center gap-1.5 text-xs">
+                                    <label class="text-slate-500">x:</label>
+                                    <input type="number" id="input-bx" min="2" max="11" step="1" value="10" onchange="updateABFromInputs()" class="w-12 px-1.5 py-1 border border-slate-300 rounded text-center font-mono-tech">
+                                    <label class="text-slate-500">y:</label>
+                                    <input type="number" id="input-by" min="1" max="7" step="1" value="3" onchange="updateABFromInputs()" class="w-12 px-1.5 py-1 border border-slate-300 rounded text-center font-mono-tech">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Notification message -->
+                        <div id="sim-toast" class="hidden p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium text-center"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- PARTIE 3 : RÉSULTATS, CALCULS & VÉRIFICATION                          -->
+        <!-- ===================================================================== -->
+        <section id="panel-resultats" class="tab-panel hidden space-y-6">
+
+            <!-- Cartes de synthèse de la circulation -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Différence de potentiel $V_A - V_B$</div>
+                    <div id="res-vab" class="text-2xl sm:text-3xl font-bold font-mono-tech text-slate-900 mt-1">4.00 V</div>
+                    <div id="res-va-vb-detail" class="text-xs text-slate-500 mt-1">V(A) = 5.00 V • V(B) = 1.00 V</div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border-l-4 border-l-red-600 border border-slate-200 shadow-sm">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-red-700">Circulation Chemin 1 (Direct)</div>
+                    <div id="res-c1" class="text-2xl sm:text-3xl font-bold font-mono-tech text-red-600 mt-1">4.00 V</div>
+                    <div class="text-xs text-slate-500 mt-1">$\sum \vec{E}\cdot\Delta\vec{l}$ le long de $Ox$</div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border-l-4 border-l-blue-600 border border-slate-200 shadow-sm">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-blue-700">Circulation Chemin 2 (En L)</div>
+                    <div id="res-c2" class="text-2xl sm:text-3xl font-bold font-mono-tech text-blue-600 mt-1">4.00 V</div>
+                    <div class="text-xs text-slate-500 mt-1">$\sum \vec{E}\cdot\Delta\vec{l}$ ($Oy \to Ox \to Oy$)</div>
+                </div>
+
+                <div class="bg-emerald-50 rounded-2xl p-5 border border-emerald-200 shadow-sm">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-emerald-800">Contour fermé $\oint \vec{E}\cdot d\vec{l}$</div>
+                    <div id="res-closed" class="text-2xl sm:text-3xl font-bold font-mono-tech text-emerald-700 mt-1">0.00 V</div>
+                    <div class="text-xs text-emerald-700 mt-1 font-medium">Champ $\vec{E}$ conservatif vérifié ✓</div>
+                </div>
+            </div>
+
+            <!-- Tableaux des mesures expérimentales -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Tableau Chemin 1 -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                    <div class="px-5 py-4 bg-red-50 border-b border-red-100 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-red-600"></span>
+                            <h3 class="font-bold text-red-950">Tableau 1 : Mesures sur le Chemin 1 (Direct selon $Ox$)</h3>
+                        </div>
+                        <button onclick="clearPathData(1)" class="text-xs text-red-700 hover:underline font-medium">Vider</button>
+                    </div>
+                    <div class="overflow-x-auto flex-grow">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                                <tr>
+                                    <th class="px-4 py-3">Pt</th>
+                                    <th class="px-4 py-3">$x$ (cm)</th>
+                                    <th class="px-4 py-3">$y$ (cm)</th>
+                                    <th class="px-4 py-3">$V$ (V)</th>
+                                    <th class="px-4 py-3">$\Delta V = V_i - V_{i+1}$</th>
+                                    <th class="px-4 py-3">$\vec{E}\cdot\Delta\vec{l}$ (V)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-path1" class="divide-y divide-slate-100 font-mono-tech text-xs sm:text-sm">
+                                <!-- Rempli dynamiquement -->
+                            </tbody>
+                            <tfoot class="bg-red-50/70 font-bold text-red-900 border-t border-red-200">
+                                <tr>
+                                    <td colspan="4" class="px-4 py-3 text-right">Circulation totale $C_{AB}^{(1)} = \sum \vec{E}\cdot\Delta\vec{l}$ :</td>
+                                    <td id="foot-dv1" class="px-4 py-3 font-mono-tech">4.00 V</td>
+                                    <td id="foot-c1" class="px-4 py-3 font-mono-tech">4.00 V</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tableau Chemin 2 -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                    <div class="px-5 py-4 bg-blue-50 border-b border-blue-100 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-blue-600"></span>
+                            <h3 class="font-bold text-blue-950">Tableau 2 : Mesures sur le Chemin 2 (En L : $Oy \to Ox \to Oy$)</h3>
+                        </div>
+                        <button onclick="clearPathData(2)" class="text-xs text-blue-700 hover:underline font-medium">Vider</button>
+                    </div>
+                    <div class="overflow-x-auto flex-grow">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                                <tr>
+                                    <th class="px-4 py-3">Pt</th>
+                                    <th class="px-4 py-3">$x$ (cm)</th>
+                                    <th class="px-4 py-3">$y$ (cm)</th>
+                                    <th class="px-4 py-3">$V$ (V)</th>
+                                    <th class="px-4 py-3">$\Delta V = V_i - V_{i+1}$</th>
+                                    <th class="px-4 py-3">$\vec{E}\cdot\Delta\vec{l}$ (V)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-path2" class="divide-y divide-slate-100 font-mono-tech text-xs sm:text-sm">
+                                <!-- Rempli dynamiquement -->
+                            </tbody>
+                            <tfoot class="bg-blue-50/70 font-bold text-blue-900 border-t border-blue-200">
+                                <tr>
+                                    <td colspan="4" class="px-4 py-3 text-right">Circulation totale $C_{AB}^{(2)} = \sum \vec{E}\cdot\Delta\vec{l}$ :</td>
+                                    <td id="foot-dv2" class="px-4 py-3 font-mono-tech">4.00 V</td>
+                                    <td id="foot-c2" class="px-4 py-3 font-mono-tech">4.00 V</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Graphique & Interprétation Scientifique -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Graphique V(x) -->
+                <div class="lg:col-span-6 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <h3 class="font-bold text-slate-900 mb-1">Évolution du potentiel $V$ le long des deux chemins</h3>
+                    <p class="text-xs text-slate-500 mb-3">On observe que les segments parallèles à $Oy$ (paliers horizontaux bleus) se font à potentiel constant.</p>
+                    <div class="w-full bg-slate-50 rounded-xl border border-slate-100 p-2">
+                        <canvas id="chartCanvas" class="w-full h-60 block"></canvas>
+                    </div>
+                </div>
+
+                <!-- Démonstration & Conclusion -->
+                <div class="lg:col-span-6 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
+                    <div>
+                        <span class="inline-block px-2.5 py-1 rounded-md text-xs font-bold bg-indigo-50 text-indigo-700 mb-2">Analyse & Interprétation</span>
+                        <h3 class="text-lg font-bold text-slate-900 mb-3">Vérification du caractère conservatif de $\vec{E}$</h3>
+                        <div class="space-y-3 text-sm text-slate-700 leading-relaxed">
+                            <p>
+                                <strong>1. Décomposition du travail / de la circulation :</strong><br>
+                                Dans un champ uniforme $\vec{E} = E\,\vec{u}_x$, la circulation élémentaire s'écrit $dC = \vec{E} \cdot d\vec{l} = E\,dx$.
+                                Lors des déplacements verticaux selon $Oy$ sur le <strong>Chemin 2</strong>, le vecteur déplacement $d\vec{l} = dy\,\vec{u}_y$ est perpendiculaire à $\vec{E}$, d'où $\vec{E} \cdot d\vec{l} = 0$ et $\Delta V = 0\,\text{V}$.
+                            </p>
+                            <p>
+                                <strong>2. Indépendance vis-à-vis du chemin suivi :</strong><br>
+                                Seule la variation selon $Ox$ contribue à l'intégrale. Ainsi, quel que soit le détour effectué :
+                                <span id="dynamic-conclusion-math" class="block my-2 p-2.5 bg-slate-50 rounded-lg border border-slate-200 font-mono-tech text-xs text-center text-slate-900">
+                                    C_AB(Chemin 1) = 4.00 V  ≈  C_AB(Chemin 2) = 4.00 V  =  V_A - V_B
+                                </span>
+                            </p>
+                            <p>
+                                <strong>3. Conclusion :</strong><br>
+                                Sur un contour fermé $A \xrightarrow{\text{Chemin 1}} B \xrightarrow{\text{Chemin 2 inversé}} A$, on obtient $\oint \vec{E}\cdot d\vec{l} = C_{AB}^{(1)} - C_{AB}^{(2)} = 0\,\text{V}$. Le champ électrostatique $\vec{E}$ est donc bien un <strong>champ conservatif</strong> dérivant du potentiel scalaire $V$ ($\vec{E} = -\overrightarrow{\text{grad}}\,V$).
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Pied de page -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+            <span>TP Physique • Électrostatique — Circulation du champ $\vec{E}$ et potentiel électrique $V$</span>
+            <span>Simulation interactive sur cuve rhéographique</span>
+        </div>
+    </footer>
+
+    <!-- Logique JavaScript complète -->
+    <script>
+        // =========================================================================
+        // ÉTAT GLOBAL DE L'APPLICATION
+        // =========================================================================
+        const state = {
+            activeTab: 'protocole',
+            u0: 6.0,          // Tension alimentation (V)
+            d: 12.0,          // Distance entre les plaques en cm (Ox de 0 à 12 cm)
+            heightCm: 8.0,    // Largeur de la cuve en cm (Oy de 0 à 8 cm)
+            stepCm: 2,        // Pas de mesure (1 cm ou 2 cm)
+            pointA: { x: 2, y: 3 },
+            pointB: { x: 10, y: 3 },
+            detourY: 7,       // Hauteur du palier horizontal pour le Chemin 2 (en cm)
+            probe: { x: 2, y: 3 },
+            dragging: null,   // 'probe', 'A', 'B', ou null
+            isAnimating: false,
+            path1Data: [],
+            path2Data: []
+        };
+
+        // =========================================================================
+        // GESTION DES ONGLETS
+        // =========================================================================
+        function switchTab(tabName) {
+            state.activeTab = tabName;
+            const panels = ['protocole', 'simulation', 'resultats'];
+            panels.forEach(p => {
+                const panelEl = document.getElementById(`panel-${p}`);
+                const btnEl = document.getElementById(`btn-tab-${p}`);
+                if (p === tabName) {
+                    panelEl.classList.remove('hidden');
+                    btnEl.classList.add('bg-blue-600', 'text-white', 'shadow');
+                    btnEl.classList.remove('text-slate-300', 'hover:text-white');
+                } else {
+                    panelEl.classList.add('hidden');
+                    btnEl.classList.remove('bg-blue-600', 'text-white', 'shadow');
+                    btnEl.classList.add('text-slate-300', 'hover:text-white');
+                }
+            });
+
+            if (tabName === 'simulation') {
+                resizeCanvas();
+            } else if (tabName === 'resultats') {
+                renderResultsTables();
+                drawResultsChart();
+            }
+        }
+
+        // =========================================================================
+        // MODÈLE PHYSIQUE DU CHAMP & DU POTENTIEL
+        // =========================================================================
+        function getElectricField() {
+            // E = U0 / d en V/cm
+            return state.u0 / state.d;
+        }
+
+        function getPotential(x, y, withNoise = false) {
+            // Dans un condensateur plan idéal : V(x) = U0 * (1 - x / d)
+            const clampedX = Math.max(0, Math.min(state.d, x));
+            let v = state.u0 * (1 - clampedX / state.d);
+            if (withNoise) {
+                // Légère fluctuation expérimentale réaliste (±0.015 V)
+                const noise = (Math.sin(x * 13.7 + y * 7.3) * 0.015);
+                v = Math.max(0, Math.min(state.u0, v + noise));
+            }
+            return Number(v.toFixed(2));
+        }
+
+        // Génère les points théoriques/mesurés complets pour les 2 chemins
+        function generateDefaultDatasets() {
+            const useNoise = document.getElementById('toggle-noise')?.checked || false;
+            const step = state.stepCm;
+            const ax = state.pointA.x;
+            const ay = state.pointA.y;
+            const bx = state.pointB.x;
+            const by = state.pointB.y;
+
+            // --- CHEMIN 1 : Direct selon Ox de A à B ---
+            const p1 = [];
+            const dirX1 = bx >= ax ? 1 : -1;
+            let currX = ax;
+            let idx1 = 0;
+            while ((dirX1 === 1 && currX <= bx) || (dirX1 === -1 && currX >= bx)) {
+                p1.push({
+                    label: idx1 === 0 ? 'A' : (currX === bx ? 'B' : `M${idx1}`),
+                    x: currX,
+                    y: ay,
+                    v: getPotential(currX, ay, useNoise)
+                });
+                if (currX === bx) break;
+                currX += dirX1 * step;
+                if ((dirX1 === 1 && currX > bx) || (dirX1 === -1 && currX < bx)) currX = bx;
+                idx1++;
+            }
+            state.path1Data = p1;
+
+            // --- CHEMIN 2 : En créneau / L (Oy vers detourY -> Ox vers bx -> Oy vers by) ---
+            const p2 = [];
+            // Choisir un detourY éloigné d'au moins 3 cm pour bien visualiser le trajet en L
+            const targetY = ay <= 4 ? Math.min(7, Math.max(ay + 3, 6)) : Math.max(1, Math.min(ay - 3, 2));
+            state.detourY = targetY;
+
+            const rawCoords = [];
+            // Segment 1 : (ax, ay) -> (ax, targetY) selon Oy
+            const dirY1 = targetY >= ay ? 1 : -1;
+            let cy = ay;
+            while (true) {
+                rawCoords.push({ x: ax, y: cy });
+                if (cy === targetY) break;
+                cy += dirY1 * step;
+                if ((dirY1 === 1 && cy > targetY) || (dirY1 === -1 && cy < targetY)) cy = targetY;
+            }
+
+            // Segment 2 : (ax, targetY) -> (bx, targetY) selon Ox
+            const dirX2 = bx >= ax ? 1 : -1;
+            let cx = ax + dirX2 * step;
+            if ((dirX2 === 1 && cx > bx) || (dirX2 === -1 && cx < bx)) cx = bx;
+            if (ax !== bx) {
+                while (true) {
+                    rawCoords.push({ x: cx, y: targetY });
+                    if (cx === bx) break;
+                    cx += dirX2 * step;
+                    if ((dirX2 === 1 && cx > bx) || (dirX2 === -1 && cx < bx)) cx = bx;
+                }
+            }
+
+            // Segment 3 : (bx, targetY) -> (bx, by) selon Oy
+            const dirY2 = by >= targetY ? 1 : -1;
+            let cy2 = targetY + dirY2 * step;
+            if ((dirY2 === 1 && cy2 > by) || (dirY2 === -1 && cy2 < by)) cy2 = by;
+            if (targetY !== by) {
+                while (true) {
+                    rawCoords.push({ x: bx, y: cy2 });
+                    if (cy2 === by) break;
+                    cy2 += dirY2 * step;
+                    if ((dirY2 === 1 && cy2 > by) || (dirY2 === -1 && cy2 < by)) cy2 = by;
+                }
+            }
+
+            rawCoords.forEach((pt, idx) => {
+                p2.push({
+                    label: idx === 0 ? 'A' : (idx === rawCoords.length - 1 ? 'B' : `N${idx}`),
+                    x: pt.x,
+                    y: pt.y,
+                    v: getPotential(pt.x, pt.y, useNoise)
+                });
+            });
+            state.path2Data = p2;
+        }
+
+        // =========================================================================
+        // RENDU CANVAS DE LA CUVE RHÉOGRAPHIQUE (PARTIE 2)
+        // =========================================================================
+        const canvas = document.getElementById('tankCanvas');
+        const ctx = canvas.getContext('2d');
+        let layoutMetrics = { padLeft: 55, padRight: 45, padTop: 40, padBottom: 45, gridW: 0, gridH: 0 };
+
+        function resizeCanvas() {
+            const container = document.getElementById('canvas-container');
+            if (!container) return;
+            const rect = container.getBoundingClientRect();
+            const width = Math.max(300, rect.width);
+            const height = Math.round(width * 0.64); // Ratio proche de 12x8 cm avec marges
+            const dpr = window.devicePixelRatio || 1;
+
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+            canvas.style.height = `${hconst c = chartCanvas.getContext('2d');
+            c.setTransform(dpr, 0, 0, dpr, 0, 0);
+            c.clearRect(0, 0, w, h);
+
+            const padL = 44, padR = 20, padT = 20, padB = 34;
+            const plotW = w - padL - padR;
+            const plotH = h - padT - padB;
+
+            // Grille et axes
+            c.strokeStyle = '#cbd5e1';
+            c.lineWidth = 1;
+            c.beginPath();
+            c.moveTo(padL, padT);
+            c.lineTo(padL, padT + plotH);
+            c.lineTo(padL + plotW, padT + plotH);
+            c.stroke();
+
+            c.fillStyle = '#475569';
+            c.font = '600 10px Inter, sans-serif';
+            c.textAlign = 'right';
+            const stepsV = 4;
+            for (let i = 0; i <= stepsV; i++) {
+                const val = (state.u0 * i) / stepsV;
+                const y = padT + plotH - (i / stepsV) * plotH;
+                c.fillText(`${val.toFixed(1)}V`, padL - 6, y + 3);
+                c.strokeStyle = '#e2e8f0';
+                c.beginPath(); c.moveTo(padL, y); c.lineTo(padL + plotW, y); c.stroke();
+            }
+
+            // Courbe Chemin 2 (Bleu) en fonction de l'indice d'étape normalisé
+            function plotSeries(data, color, offsetY = 0) {
+                if (data.length < 2) return;
+                c.save();
+                c.strokeStyle = color;
+                c.fillStyle = color;
+                c.lineWidth = 2.5;
+                c.beginPath();
+                data.forEach((pt, idx) => {
+                    const x = padL + (idx / (data.length - 1)) * plotW;
+                    const y = padT + plotH - (pt.v / state.u0) * plotH + offsetY;
+                    if (idx === 0) c.moveTo(x, y);
+                    else c.lineTo(x, y);
+                });
+                c.stroke();
+
+                data.forEach((pt, idx) => {
+                    const x = padL + (idx / (data.length - 1)) * plotW;
+                    const y = padT + plotH - (pt.v / state.u0) * plotH + offsetY;
+                    c.beginPath();
+                    c.arc(x, y, 3.5, 0, Math.PI * 2);
+                    c.fill();
+                });
+                c.restore();
+            }
+
+            plotSeries(state.path2Data, '#2563eb', 0);
+            plotSeries(state.path1Data, '#dc2626', 0);
+
+            // Légende intégrée
+            c.textAlign = 'left';
+            c.fillStyle = '#dc2626';
+            c.fillRect(padL + 10, padT + 4, 14, 3);
+            c.fillStyle = '#1e293b';
+            c.fillText('Chemin 1 (Direct)', padL + 30, padT + 9);
+
+            c.fillStyle = '#2563eb';
+            c.fillRect(padL + 135, padT + 4, 14, 3);
+            c.fillStyle = '#1e293b';
+            c.fillText('Chemin 2 (Paliers Oy à V=cte)', padL + 155, padT + 9);
+
+            c.textAlign = 'center';
+            c.fillStyle = '#64748b';
+            c.fillText('Progression du point de départ A vers le point d\'arrivée B', padL + plotW / 2, h - 8);
+        }
+
+        // =========================================================================
+        // INITIALISATION AU CHARGEMENT
+        // =========================================================================
+        window.addEventListener('resize', () => {
+            if (state.activeTab === 'simulation') resizeCanvas();
+            if (state.activeTab === 'resultats') drawResultsChart();
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            generateDefaultDatasets();
+            updateProbeReadout();
+            renderResultsTables();
+        });
+    </script>
+</body>
+</html>
